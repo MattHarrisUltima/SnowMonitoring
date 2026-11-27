@@ -1,0 +1,47 @@
+<!--
+  =============================================================================
+   index.html: Option A, existing ServiceNow SDK (Fluent) project
+  =============================================================================
+
+   WHERE THIS GOES
+   ...............
+   src/client/infra-monitor/index.html in your SDK project, with the
+   contents of client/src/ next to it (main.jsx, InfraMonitorApp.jsx, ...).
+
+   Then add a UiPage definition (see README, Option A). The SDK bundles
+   main.jsx and serves it at /<scope>_infra_monitor.do.
+
+   <sdk:now-ux-globals> provides window.g_ck (the CSRF token the API layer needs).
+   The inline script restores Array.from for Set/Map, which prototype.js can
+   break, and must run before the module script. The CDATA markers stop Jelly
+   from parsing the JavaScript as XML.
+
+   Set the API base here (or edit DEFAULT_API_BASE in config.js).
+  =============================================================================
+-->
+<html>
+<head>
+    <title>Infrastructure Monitor</title>
+    <sdk:now-ux-globals></sdk:now-ux-globals>
+    <script>
+        //<![CDATA[
+        window.INFRA_MONITOR_CONFIG = { apiBase: '/api/x_acme_infra/infra' };
+        (function () {
+            var orig = Array.from;
+            Array.from = function (src, fn, thisArg) {
+                if (src != null && typeof src !== 'string' && typeof src[Symbol.iterator] === 'function' && !('length' in src)) {
+                    var out = [], it = src[Symbol.iterator](), step, i = 0;
+                    while (!(step = it.next()).done) out.push(fn ? fn.call(thisArg, step.value, i++) : step.value);
+                    return out;
+                }
+                return orig.apply(Array, arguments);
+            };
+        })();
+        //]]>
+    </script>
+    <script src="main.jsx?uxpcb=$[UxFrameworkScriptables.getFlushTimestamp()]" type="module"></script>
+</head>
+<body>
+    <div id="infra-monitor-root"></div>
+</body>
+</html>

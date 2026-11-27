@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  =============================================================================
+   UI PAGE: infra_monitor   (Option B: manual hosting, no SDK)
+  =============================================================================
+
+   WHERE THIS GOES
+   ...............
+   Record type  : UI Page  (sys_ui_page)
+   Application  : <your scoped app>
+   Name         : infra_monitor
+                  → URL becomes  https://<instance>.service-now.com/<scope>_infra_monitor.do
+   Category     : General
+   Direct       : true   (renders this HTML only, without the UI16 frame or prototype.js)
+   HTML         : paste this whole file
+   Client script / Processing script : leave empty
+
+   BEFORE PASTING, REPLACE
+   .......................
+   x_acme_infra                      → your scope (3 places below)
+   x_acme_infra.InfraMonitorBundle   → API name of the UI Script holding dist/infra-monitor.js
+   The <style> block                 → contents of dist/infra-monitor.css (or link a Style Sheet)
+
+   HOW IT WORKS
+   ............
+   1. Jelly writes the session's CSRF token into window.g_ck; the API layer
+      sends it as X-UserToken. $[...] is phase-2 Jelly, so it's evaluated per
+      request (not cached).
+   2. window.INFRA_MONITOR_CONFIG points the client at your REST API.
+   3. The bundled React app (a UI Script) mounts into #infra-monitor-root.
+
+   ACCESS
+   ......
+   Direct UI pages don't check roles by themselves. The data is protected by
+   the REST API ACL, but to hide the page too, add a ui_page ACL
+   (type: ui_page, operation: read, name: <scope>_infra_monitor,
+   role: <scope>.infra_viewer).
+  =============================================================================
+-->
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide" xmlns:j2="null" xmlns:g2="null">
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Infrastructure Monitor</title>
+
+    <script>
+        window.g_ck = "$[gs.getSessionToken()]";
+        window.INFRA_MONITOR_CONFIG = {
+            apiBase: "/api/x_acme_infra/infra",
+            refreshMs: 30000,
+            txnRefreshMs: 60000,
+            showDebug: true
+        };
+    </script>
+
+    <style>
+        /* Paste the contents of dist/infra-monitor.css here, or replace this
+           block with: <link rel="stylesheet" href="<style_sheet_sys_id>.cssdbx" /> */
+        body { margin: 0; }
+    </style>
+</head>
+<body>
+    <div id="infra-monitor-root"></div>
+
+    <!-- UI Script containing the built bundle (dist/infra-monitor.js) -->
+    <script src="x_acme_infra.InfraMonitorBundle.jsdbx"></script>
+</body>
+</html>
+</j:jelly>
